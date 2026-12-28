@@ -36,5 +36,13 @@ announcements and parish activities.
 Requirements analysis and project initialization.
 
 ## Documentation
-
 Project documentation is maintained in the `docs` directory.
+
+## Development Approach
+ParishConnect is developed incrementally.
+
+Each development milestone is:
+- Implemented and tested.
+- Committed to Git.
+- Documented in README.md and CHANGELOG.md.
+- Tagged when the milestone is complete.
