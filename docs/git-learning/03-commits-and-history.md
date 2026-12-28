@@ -1,7 +1,7 @@
 ## This lesson will cover:
 - What exactly is a Git commit?
 - How commit hashes work.
-- Understanding HEAD.
+- Understanding HEAD.  (Points to the current commit on checked out branch)
 - Parent commits.
 - git log and its different options.
 - git show.
@@ -28,4 +28,8 @@ nothing added to commit but untracked files present (use "git add" to track)
 ## Now let's complete Lesson 03
 First, stage your new teaching document:
 git add docs/git-learning/03-commits-and-history.md
+git status
+git commit -m "docs: add Git commits and history lesson"
+git push origin main
+git log --oneline --decorate --graph --all
 
