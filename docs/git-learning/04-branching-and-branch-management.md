@@ -106,9 +106,13 @@ create a develop branch inside main branch:
     
 Then execute:
 git switch develop
+git add .     - Stages changes from the working directory
+git status
+git push -u origin develop
+
+## create a feature branch
 git switch -c feature/family-registration
 git branch
-git push -u origin feature/family-registration
 
 Afterwards, execute:
 git branch -a
