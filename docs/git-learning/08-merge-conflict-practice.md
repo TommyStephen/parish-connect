@@ -2,7 +2,7 @@
 
 ## Project Technology Stack
 
-The application uses Spring Boot and React.
+The application uses Spring Boot, React and Flutter.
 
 ## Purpose
 
