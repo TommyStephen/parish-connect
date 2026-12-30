@@ -37,3 +37,15 @@ desktop.ini
 
 *.dump
 *.bak
+
+# Local database backups
+/backups/
+/database/backups/
+
+# Spring Boot temporary files
+*.pid
+
+# Temporary files
+*.tmp
+*.swp
+*.swo
