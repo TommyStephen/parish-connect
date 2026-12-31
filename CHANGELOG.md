@@ -19,3 +19,7 @@ All significant project changes will be documented here.
 - Global exception handling for resource-not-found and request-validation errors.
 - Standardized API error response structure.
 - Transaction management in the Parish service layer.
+
+### Testing
+- Successfully tested all eight Parish API operations using Postman.
+- Verified successful responses, request validation and resource-not-found handling.

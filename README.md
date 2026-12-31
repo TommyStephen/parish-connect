@@ -37,7 +37,7 @@ announcements and parish activities.
 - Spring Boot backend initialized.
 - Initial Parish module implemented.
 - Parish API compilation successful.
-- API testing pending.
+- Parish API testing completed successfully (8 tests passed).
 
 ## Documentation
 Project documentation is maintained in the `docs` directory.
