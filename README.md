@@ -33,7 +33,11 @@ announcements and parish activities.
 
 ## Project Status
 
-Requirements analysis and project initialization.
+- Project initialization completed.
+- Spring Boot backend initialized.
+- Initial Parish module implemented.
+- Parish API compilation successful.
+- API testing pending.
 
 ## Documentation
 Project documentation is maintained in the `docs` directory.

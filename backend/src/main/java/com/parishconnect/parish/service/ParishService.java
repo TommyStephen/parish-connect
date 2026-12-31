@@ -1,0 +1,102 @@
+
+package com.parishconnect.parish.service;
+
+import com.parishconnect.common.exception.ResourceNotFoundException;
+import com.parishconnect.parish.dto.CreateParishRequest;
+import com.parishconnect.parish.dto.ParishResponse;
+import com.parishconnect.parish.entity.Parish;
+import com.parishconnect.parish.repository.ParishRepository;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+
+@Service
+@Transactional
+public class ParishService {
+
+    private final ParishRepository parishRepository;
+
+    // Constructor injection
+    public ParishService(ParishRepository parishRepository) {
+        this.parishRepository = parishRepository;
+    }
+
+    // Create a new Parish
+    public ParishResponse createParish(CreateParishRequest request) {
+
+        Parish parish = request.toEntity();
+
+        Parish savedParish = parishRepository.save(parish);
+
+        return ParishResponse.from(savedParish);
+    }
+
+    // Retrieve all Parishes
+    @Transactional(readOnly = true)
+    public List<ParishResponse> getAllParishes() {
+
+        return parishRepository.findAll()
+                .stream()
+                .map(ParishResponse::from)
+                .toList();
+    }
+
+    // Retrieve a Parish by ID
+    @Transactional(readOnly = true)
+    public ParishResponse getParishById(Long id) {
+
+        Parish parish = findParishById(id);
+
+        return ParishResponse.from(parish);
+    }
+
+    // Update Parish details
+    public ParishResponse updateParish(
+            Long id,
+            CreateParishRequest request) {
+
+        Parish parish = findParishById(id);
+
+        parish.updateDetails(
+                request.name(),
+                request.address(),
+                request.phone(),
+                request.email()
+        );
+
+        Parish updatedParish = parishRepository.save(parish);
+
+        return ParishResponse.from(updatedParish);
+    }
+
+    // Deactivate a Parish
+    public ParishResponse deactivateParish(Long id) {
+
+        Parish parish = findParishById(id);
+
+        parish.deactivate();
+
+        return ParishResponse.from(parishRepository.save(parish));
+    }
+
+    // Activate a Parish
+    public ParishResponse activateParish(Long id) {
+
+        Parish parish = findParishById(id);
+
+        parish.activate();
+
+        return ParishResponse.from(parishRepository.save(parish));
+    }
+
+    // Find Parish or throw an exception
+    private Parish findParishById(Long id) {
+
+        return parishRepository.findById(id)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "Parish not found with ID: " + id
+                        ));
+    }
+}
