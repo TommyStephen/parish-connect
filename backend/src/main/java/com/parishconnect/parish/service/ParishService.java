@@ -8,6 +8,7 @@ import com.parishconnect.parish.entity.Parish;
 import com.parishconnect.parish.repository.ParishRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import com.parishconnect.familyunit.repository.FamilyUnitRepository;
 
 import java.util.List;
 
@@ -16,10 +17,12 @@ import java.util.List;
 public class ParishService {
 
     private final ParishRepository parishRepository;
+    private final FamilyUnitRepository familyUnitRepository;
 
     // Constructor injection
-    public ParishService(ParishRepository parishRepository) {
+    public ParishService(ParishRepository parishRepository, FamilyUnitRepository familyUnitRepository) {
         this.parishRepository = parishRepository;
+        this.familyUnitRepository = familyUnitRepository;
     }
 
     // Create a new Parish
@@ -75,9 +78,17 @@ public class ParishService {
 
         Parish parish = findParishById(id);
 
+        // Check whether this Parish contains any active Family Units.
+        if (familyUnitRepository.existsByParishIdAndActiveTrue(id)) {
+            throw new IllegalArgumentException(
+                    "Cannot deactivate this Parish because it contains active Family Units. "
+                            + "Deactivate all its Family Units first."
+            );
+        }
+
         parish.deactivate();
 
-        return ParishResponse.from(parishRepository.save(parish));
+        return ParishResponse.from(parish);
     }
 
     // Activate a Parish
@@ -87,7 +98,7 @@ public class ParishService {
 
         parish.activate();
 
-        return ParishResponse.from(parishRepository.save(parish));
+        return ParishResponse.from(parish);
     }
 
     // Find Parish or throw an exception

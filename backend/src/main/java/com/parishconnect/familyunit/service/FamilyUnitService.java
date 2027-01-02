@@ -2,6 +2,7 @@
 package com.parishconnect.familyunit.service;
 
 import com.parishconnect.common.exception.DuplicateResourceException;
+import com.parishconnect.family.repository.FamilyRepository;
 import com.parishconnect.familyunit.dto.CreateFamilyUnitRequest;
 import com.parishconnect.familyunit.dto.FamilyUnitResponse;
 import com.parishconnect.familyunit.entity.FamilyUnit;
@@ -21,18 +22,26 @@ public class FamilyUnitService {
 
     private final FamilyUnitRepository familyUnitRepository;
     private final ParishRepository parishRepository;
+    private final FamilyRepository familyRepository;
 
     public FamilyUnitService(
             FamilyUnitRepository familyUnitRepository,
-            ParishRepository parishRepository) {
+            ParishRepository parishRepository, FamilyRepository familyRepository) {
         this.familyUnitRepository = familyUnitRepository;
         this.parishRepository = parishRepository;
+        this.familyRepository = familyRepository;
     }
 
     // Create a Family Unit under an existing Parish.
     public FamilyUnitResponse createFamilyUnit(CreateFamilyUnitRequest request) {
 
         Parish parish = findParishById(request.parishId());
+
+        if (!parish.isActive()) {
+            throw new IllegalArgumentException(
+                    "Cannot create a Family Unit under an inactive Parish."
+            );
+        }
 
         // Check for duplicate Family Unit name within this Parish.
         if (familyUnitRepository.existsByParishIdAndName(
@@ -131,9 +140,7 @@ public class FamilyUnitService {
 
         familyUnit.updateDetails(request.name(), request.number());
 
-        FamilyUnit updatedFamilyUnit = familyUnitRepository.save(familyUnit);
-
-        return FamilyUnitResponse.from(updatedFamilyUnit);
+        return FamilyUnitResponse.from(familyUnit);
     }
 
     // Deactivate a Family Unit.
@@ -141,10 +148,17 @@ public class FamilyUnitService {
 
         FamilyUnit familyUnit = findFamilyUnitById(id);
 
+        // Check whether this Family Unit contains any active Families.
+        if (familyRepository.existsByFamilyUnitIdAndActiveTrue(id)) {
+            throw new IllegalArgumentException(
+                    "Cannot deactivate this Family Unit because it contains active Families. "
+                            + "Deactivate all its Families first."
+            );
+        }
+
         familyUnit.deactivate();
 
-        return FamilyUnitResponse.from(
-                familyUnitRepository.save(familyUnit));
+        return FamilyUnitResponse.from(familyUnit);
     }
 
     // Activate a Family Unit.
@@ -152,10 +166,14 @@ public class FamilyUnitService {
 
         FamilyUnit familyUnit = findFamilyUnitById(id);
 
+        // A Family Unit cannot be active under an inactive Parish.
+        if (!familyUnit.getParish().isActive()) {
+            throw new IllegalArgumentException(
+                    "Cannot activate this Family Unit because its Parish is inactive."
+            );
+        }
         familyUnit.activate();
-
-        return FamilyUnitResponse.from(
-                familyUnitRepository.save(familyUnit));
+        return FamilyUnitResponse.from(familyUnit);
     }
 
     // Find a Parish or throw an exception if it does not exist.
@@ -176,22 +194,5 @@ public class FamilyUnitService {
                                 "Family Unit not found with ID: " + id));
     }
 
-    private void checkDuplicateFamilyUnit(
-            Long parishId,
-            String name,
-            Integer number,
-            Long excludeId) {
 
-        boolean duplicateName =
-                familyUnitRepository.existsByParishIdAndName(parishId, name);
-
-        boolean duplicateNumber =
-                familyUnitRepository.existsByParishIdAndNumber(parishId, number);
-
-        if (duplicateName || duplicateNumber) {
-            throw new DuplicateResourceException(
-                    "A Family Unit with the same name or number already exists in this Parish."
-            );
-        }
-    }
 }
