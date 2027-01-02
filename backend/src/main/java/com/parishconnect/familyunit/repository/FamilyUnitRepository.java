@@ -17,4 +17,7 @@ public interface FamilyUnitRepository extends JpaRepository<FamilyUnit, Long> {
 
     boolean existsByParishIdAndNumberAndIdNot(
             Long parishId, Integer number, Long id);
+    boolean existsByParishIdAndActiveTrue(Long parishId);
+
+
 }
